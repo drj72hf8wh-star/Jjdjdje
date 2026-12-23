@@ -13,18 +13,31 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Check Python script exists
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "cool game i made.py")) {
+            Write-Host "Files in repository root:"
+            Get-ChildItem -Force
+            throw "Missing 'cool game i made.py' in repository root."
+          }
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
       - name: Install PyInstaller and dependencies
+        shell: pwsh
         run: |
           python -m pip install --upgrade pip
           pip install pyinstaller
-          if exist requirements.txt pip install -r requirements.txt
+          if (Test-Path "requirements.txt") {
+            pip install -r requirements.txt
+          }
 
       - name: Build EXE
+        shell: pwsh
         run: pyinstaller --onefile --name "cool game i made" "cool game i made.py"
 
       - name: Upload EXE artifact
